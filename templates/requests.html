@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel">
+    <h2>Submit a Book Exchange Request</h2>
+    <form action="{{ url_for('add_request') }}" method="POST" class="form-grid">
+        <div>
+            <label>Select Listed Textbook (Optional)</label>
+            <select name="listing_id">
+                <option value="">-- Choose from available listings --</option>
+                {% for b in books %}
+                <option value="{{ b.id }}">{{ b.book_title }} ({{ b.course_code }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Or Enter Book Title Directly</label>
+            <input type="text" name="book_title" placeholder="e.g., Database Systems">
+        </div>
+        <div>
+            <label>Your Name *</label>
+            <input type="text" name="requester_name" placeholder="Requester name" required>
+        </div>
+        <div>
+            <label>Your Contact *</label>
+            <input type="text" name="requester_contact" placeholder="WhatsApp / Email" required>
+        </div>
+        <div class="full">
+            <label>Pickup / Swap Note</label>
+            <input type="text" name="note" placeholder="e.g., Can meet at Building 21 on Tuesday at 11 AM">
+        </div>
+        <div class="full">
+            <button type="submit" class="btn btn-primary">Send Request</button>
+        </div>
+    </form>
+</section>
+
+{% if requests_list %}
+<table class="req-table">
+    <thead>
+        <tr>
+            <th>Textbook</th>
+            <th>Requester</th>
+            <th>Contact</th>
+            <th>Note</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in requests_list %}
+        <tr>
+            <td><strong>{{ r.book_title }}</strong></td>
+            <td>{{ r.requester_name }}</td>
+            <td>{{ r.requester_contact }}</td>
+            <td>{{ r.note or '—' }}</td>
+            <td>
+                <span class="badge {{ 'avail' if r.req_status == 'Completed' else ('amber' if r.req_status == 'Approved' else '') }}">
+                    {{ r.req_status }}
+                </span>
+            </td>
+            <td>
+                <form action="{{ url_for('update_request_status', req_id=r.id) }}" method="POST" class="inline-form">
+                    <select name="req_status" style="width:110px; padding:5px;">
+                        <option value="Pending" {{ 'selected' if r.req_status == 'Pending' else '' }}>Pending</option>
+                        <option value="Approved" {{ 'selected' if r.req_status == 'Approved' else '' }}>Approved</option>
+                        <option value="Completed" {{ 'selected' if r.req_status == 'Completed' else '' }}>Completed</option>
+                    </select>
+                    <button type="submit" class="btn btn-outline" style="padding:5px 10px;">Save</button>
+                </form>
+                <form action="{{ url_for('delete_request', req_id=r.id) }}" method="POST" class="inline-form">
+                    <button type="submit" class="btn btn-danger" style="padding:5px 10px;">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-box">No exchange requests yet. Submit one above to coordinate a campus meetup!</div>
+{% endif %}
+{% endblock %}

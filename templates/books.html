@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel">
+    <h2>Publish a Used Textbook</h2>
+    <form action="{{ url_for('add_book') }}" method="POST" class="form-grid">
+        <div>
+            <label>Book Title *</label>
+            <input type="text" name="book_title" placeholder="e.g., Software Engineering" required>
+        </div>
+        <div>
+            <label>Course Code *</label>
+            <input type="text" name="course_code" placeholder="e.g., CS-310" required>
+        </div>
+        <div>
+            <label>Edition / Author</label>
+            <input type="text" name="edition" placeholder="e.g., 10th Ed. - Sommerville">
+        </div>
+        <div>
+            <label>Condition</label>
+            <select name="book_condition">
+                <option value="Like New">Like New</option>
+                <option value="Good" selected>Good</option>
+                <option value="Fair">Fair</option>
+            </select>
+        </div>
+        <div>
+            <label>Offer Type</label>
+            <select name="offer_mode">
+                <option value="Exchange">Exchange</option>
+                <option value="Free">Free Donation</option>
+                <option value="Sell">Sell (SAR)</option>
+            </select>
+        </div>
+        <div>
+            <label>Price (SAR, if Sell)</label>
+            <input type="number" name="price_sar" min="0" step="1" value="0">
+        </div>
+        <div>
+            <label>Student Name *</label>
+            <input type="text" name="student_name" placeholder="Your name" required>
+        </div>
+        <div class="full">
+            <label>Campus Contact (WhatsApp / UQU Email) *</label>
+            <input type="text" name="contact_info" placeholder="e.g., 05XXXXXXXX or s445...@st.uqu.edu.sa" required>
+        </div>
+        <div class="full">
+            <button type="submit" class="btn btn-primary">Publish Textbook</button>
+        </div>
+    </form>
+</section>
+
+<form action="{{ url_for('books_page') }}" method="GET" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by book title or course code (e.g., CS-310)...">
+    <select name="mode">
+        <option value="">All Offer Types</option>
+        <option value="Exchange" {{ 'selected' if mode == 'Exchange' else '' }}>Exchange</option>
+        <option value="Free" {{ 'selected' if mode == 'Free' else '' }}>Free</option>
+        <option value="Sell" {{ 'selected' if mode == 'Sell' else '' }}>Sell</option>
+    </select>
+    <button type="submit" class="btn btn-amber">Filter</button>
+    <a href="{{ url_for('books_page') }}" class="btn btn-outline">Reset</a>
+</form>
+
+{% if books %}
+<section class="cards-grid">
+    {% for b in books %}
+    <article class="item-card">
+        <div>
+            <div class="card-top">
+                <div class="card-title">{{ b.book_title }}</div>
+                <span class="course-tag">{{ b.course_code }}</span>
+            </div>
+            {% if b.edition %}
+                <p class="meta-line" style="margin-top:6px;">{{ b.edition }}</p>
+            {% endif %}
+            <div class="badges" style="margin-top:10px;">
+                <span class="badge {{ 'avail' if b.availability == 'Available' else 'done' }}">{{ b.availability }}</span>
+                <span class="badge amber">
+                    {{ b.offer_mode }}{% if b.offer_mode == 'Sell' %} — {{ b.price_sar|int }} SAR{% endif %}
+                </span>
+                <span class="badge">{{ b.book_condition }}</span>
+            </div>
+            <p class="meta-line" style="margin-top:10px;">
+                <strong>Owner:</strong> {{ b.student_name }}<br>
+                <strong>Contact:</strong> {{ b.contact_info }}
+            </p>
+        </div>
+        <div class="card-actions">
+            <form action="{{ url_for('toggle_book', book_id=b.id) }}" method="POST">
+                <button type="submit" class="btn btn-outline">
+                    {{ 'Mark Exchanged' if b.availability == 'Available' else 'Mark Available' }}
+                </button>
+            </form>
+            <form action="{{ url_for('delete_book', book_id=b.id) }}" method="POST">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<div class="empty-box">No textbook listings yet. Publish the first textbook above!</div>
+{% endif %}
+{% endblock %}س

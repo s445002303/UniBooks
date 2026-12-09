@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel">
+    <h2>Share Study Notes &amp; Course Summaries</h2>
+    <form action="{{ url_for('add_note') }}" method="POST" class="form-grid">
+        <div>
+            <label>Topic Title *</label>
+            <input type="text" name="topic_title" placeholder="e.g., Midterm ER Diagram Summary" required>
+        </div>
+        <div>
+            <label>Course Code *</label>
+            <input type="text" name="course_code" placeholder="e.g., CS-240" required>
+        </div>
+        <div>
+            <label>Chapter / Unit</label>
+            <input type="text" name="unit_label" placeholder="e.g., Chapters 1–4">
+        </div>
+        <div class="full">
+            <label>Key Summary &amp; Study Points *</label>
+            <textarea name="content_notes" placeholder="Write concise key concepts, formulas, or exam tips..." required></textarea>
+        </div>
+        <div>
+            <label>Contributor Name *</label>
+            <input type="text" name="contributor" placeholder="Your name" required>
+        </div>
+        <div class="full">
+            <button type="submit" class="btn btn-primary">Publish Study Note</button>
+        </div>
+    </form>
+</section>
+
+<form action="{{ url_for('notes_page') }}" method="GET" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search study notes by topic or course code...">
+    <button type="submit" class="btn btn-amber">Search</button>
+    <a href="{{ url_for('notes_page') }}" class="btn btn-outline">Reset</a>
+</form>
+
+{% if summaries %}
+<section class="cards-grid">
+    {% for n in summaries %}
+    <article class="item-card">
+        <div>
+            <div class="card-top">
+                <div class="card-title">{{ n.topic_title }}</div>
+                <span class="course-tag">{{ n.course_code }}</span>
+            </div>
+            {% if n.unit_label %}
+                <p class="meta-line" style="margin-top:4px;"><strong>Scope:</strong> {{ n.unit_label }}</p>
+            {% endif %}
+            <p class="meta-line" style="margin-top:10px; color:#1F2933;">{{ n.content_notes }}</p>
+            <p class="meta-line" style="margin-top:10px;"><strong>Shared by:</strong> {{ n.contributor }}</p>
+        </div>
+        <div class="card-actions">
+            <form action="{{ url_for('like_note', summary_id=n.id) }}" method="POST">
+                <button type="submit" class="btn btn-amber">Helpful ({{ n.likes }})</button>
+            </form>
+            <form action="{{ url_for('delete_note', summary_id=n.id) }}" method="POST">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<div class="empty-box">No study notes shared yet. Add your first summary above!</div>
+{% endif %}
+{% endblock %}
