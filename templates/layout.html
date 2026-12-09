@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniBooks — Campus Textbook &amp; Notes Exchange</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <h1>UniBooks</h1>
+                <p>Campus Textbook &amp; Study Notes Hub</p>
+            </div>
+            <nav class="nav-links">
+                <a href="{{ url_for('books_page') }}" class="{{ 'active' if active_page == 'books' else '' }}">
+                    Used Textbooks
+                </a>
+                <a href="{{ url_for('notes_page') }}" class="{{ 'active' if active_page == 'notes' else '' }}">
+                    Study Notes Library
+                </a>
+                <a href="{{ url_for('requests_page') }}" class="{{ 'active' if active_page == 'requests' else '' }}">
+                    Exchange Requests
+                </a>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            UQU Campus Exchange<br>
+            Local SQLite Storage
+        </div>
+    </aside>
+
+    <main class="main">
+        <section class="metrics-row">
+            <div class="metric-card">
+                <div class="metric-label">Available Textbooks</div>
+                <div class="metric-value">{{ metrics.available_books }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Shared Study Notes</div>
+                <div class="metric-value">{{ metrics.total_summaries }}</div>
+            </div>
+            <div class="metric-card amber">
+                <div class="metric-label">Pending Requests</div>
+                <div class="metric-value">{{ metrics.pending_requests }}</div>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="flash {{ category }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
